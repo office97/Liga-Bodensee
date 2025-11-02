@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Turnier – Seehalle Hard (Champions Edition)</title>
+<meta name="description" content="Live-Spielstände, Tabelle, Torschützen & Saison-Topscorer. Erstellt von HERRPAMUK.">
+<style>
+  :root{
+    --bg:#0b1220; --card:#0f172a; --muted:#94a3b8; --text:#e5e7eb;
+    --accent:#22c55e; --accent2:#3b82f6; --line:rgba(148,163,184,0.18);
+    --gold:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 10% 0%,#0b1220 0%,#111827 60%,#0b1220 100%);
+       color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial,sans-serif;padding:18px}
+  .wrap{max-width:1100px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:28px} .sub{color:var(--muted);margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:rgba(15,23,42,0.95);border:1px solid var(--line);border-radius:16px;padding:14px}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  input[type="text"], input[type="number"], input[type="time"], select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:var(--text)}
+  input[type="checkbox"]{transform: scale(1.2);}
+  button{padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#071017;font-weight:700;cursor:pointer}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .small{font-size:12px;color:var(--muted)}
+  .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,.18);border:1px solid rgba(59,130,246,.35);color:#bfdbfe;font-size:12px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.35);color:#86efac;font-size:12px}
+  .sep{height:1px;background:var(--line);margin:10px 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nowrap{white-space:nowrap}
+  .banner{background:linear-gradient(90deg,#1f2937,#0f172a);border:1px solid rgba(245,158,11,.35);border-radius:20px;padding:16px;margin-bottom:14px}
+  .banner h2{margin:0 0 6px;font-size:28px;color:#fde68a;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+  .banner .info{display:flex;flex-wrap:wrap;gap:10px;color:#fcd34d;font-weight:600}
+  .tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .tabbar button{background:#0b1220;border:1px solid var(--line);color:var(--text)}
+  .tabbar button.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#071017}
+  .hidden{display:none}
+  @media (max-width: 760px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:1fr 1fr} .row3{grid-template-columns:1fr 1fr 1fr} .banner h2{font-size:24px} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <h2><b>Erstellt von HERRPAMUK</b></h2>
+      <div class="info">
+        <span>📍 Treffpunkt: <b>Seehall﻿e Hard</b></span>
+        <span>⏰ Uhrzeit: <b>09:30</b> (spätestens alle da)</span>
+        <span>💶 Gebühr: <b>5 € pro Spieler</b></span>
+        <span>🎮 Modus: 5+1 · Gruppenphase · Sieger = Tabellen-Erster</span>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <button id="tab-spieltag" class="active" onclick="showTab('spieltag')">Spieltag</button>
+      <button id="tab-topscorer" onclick="showTab('topscorer')">Topscorer (heute)</button>
+      <button id="tab-saison" onclick="showTab('saison')">Topscorer (Saison)</button>
+      <button id="tab-export" onclick="showTab('export')">Export</button>
+    </div>
+
+    <div id="tabcontent-spieltag">
+      <h1>Champions Edition – Gruppenphase</h1>
+      <p class="sub">Zeitrahmen <b>10:00–12:15</b>. Spielzeit <b>10'</b> + Wechsel <b>2'</b> → automatische Slots. Erste 6 Spiele gelten für die Tabelle, Rest = Bonus (Freundschaft).</p>
+
+      <div class="grid">
+        <!-- Einstellungen -->
+        <div class="card">
+          <h3 style="margin:0 0 8px">Einstellungen</h3>
+          <div class="row">
+            <div><label>Team A</label><input id="tA" type="text" value="Real Madrid" /></div>
+            <div><label>Team B</label><input id="tB" type="text" value="FC Bayern München" /></div>
+            <div><label>Team C</label><input id="tC" type="text" value="Arsenal FC" /></div>
+            <div><label>Team D</label><input id="tD" type="text" value="Paris Saint‑Germain" /></div>
+          </div>
+          <div class="row3" style="margin-top:10px">
+            <div><label>Start</label><input id="startTime" type="time" value="10:00" /></div>
+            <div><label>Ende</label><input id="endTime" type="time" value="12:15" /></div>
+            <div><label>Spiel/Wechsel (Min)</label>
+              <div class="flex"><input id="minPlay" type="number" min="1" value="10" style="width:90px" />
+                <span style="align-self:center">/</span>
+                <input id="minBreak" type="number" min="0" value="2" style="width:90px" /></div>
+            </div>
+          </div>
+          <div class="flex" style="margin-top:10px">
+            <label class="flex" style="gap:6px"><input type="checkbox" id="countAll" /> <span>Alle Spiele werten (sonst nur erste Runde)</span></label>
+          </div>
+          <div class="flex" style="margin-top:10px">
+            <button onclick="applyTeams()">Teams übernehmen</button>
+            <button class="btn-ghost" onclick="rebuildSchedule()">Zeitplan berechnen</button>
+            <button class="btn-ghost" onclick="resetAll()">Neu starten</button>
+            <span class="small">Modus: Jeder-gegen-Jeden (A–D). Bonus-Spiele füllen die Zeit bis Ende.</span>
+          </div>
+        </div>
+
+        <!-- Tabelle -->
+        <div class="card">
+          <h3 style="margin:0 0 8px">Tabelle</h3>
+          <table id="table">
+            <thead>
+              <tr><th>#</th><th>Team</th><th class='nowrap'>Sp</th><th>G</th><th>U</th><th>V</th><th>GF</th><th>GA</th><th>GD</th><th>Pkt</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="small">Sortierung: Punkte → Tordifferenz → Tore → Teamname</div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Spielplan & Ergebnisse -->
+      <div class="card">
+        <h3 style="margin:0 0 8px">Spielplan & Ergebnisse</h3>
+        <table id="matches">
+          <thead>
+            <tr><th>#</th><th>Uhrzeit</th><th>Typ</th><th>Heim</th><th></th><th>Gast</th><th>Tor-Schützen</th><th class="nowrap">Aktion</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="small">„Typ“ zeigt <span class="pill">Wertung</span> oder <span class="badge">Bonus</span>. Bonusspiele zählen nicht in die Tabelle (wenn Schalter aus).</div>
+      </div>
+    </div>
+
+    <div id="tabcontent-topscorer" class="hidden">
+      <h1>Topscorer (heute)</h1>
+      <div class="card">
+        <table id="scorers">
+          <thead><tr><th>#</th><th>Spieler</th><th>Team</th><th>Tore</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tabcontent-saison" class="hidden">
+      <h1>Topscorer (Saison)</h1>
+      <div class="card">
+        <div class="flex" style="margin-bottom:10px">
+          <div><label>Saison-Name</label><input id="seasonName" type="text" placeholder="z. B. 2025/26 – Seehalle Hard" style="width:320px"/></div>
+          <button onclick="saveSeason()">Heutige Tore zur Saison addieren</button>
+          <button class="btn-ghost" onclick="clearSeason()">Saison zurücksetzen</button>
+        </div>
+        <table id="seasonScorers">
+          <thead><tr><th>#</th><th>Spieler</th><th>Team</th><th>Tore</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="small">Saisonwerte werden dauerhaft im Browser gespeichert (localStorage).</div>
+      </div>
+    </div>
+
+    <div id="tabcontent-export" class="hidden">
+      <h1>Export</h1>
+      <div class="card">
+        <div class="flex">
+          <button onclick="exportCSV('tabelle')">Tabelle.csv</button>
+          <button onclick="exportCSV('spiele')">Spiele.csv</button>
+          <button onclick="exportCSV('scorer')">Torschuetzen.csv</button>
+          <button onclick="exportCSV('saison')">Topscorer_Saison.csv</button>
+        </div>
+        <p class="small">Spiele-Export enthält Start/Ende und Typ (Wertung/Bonus).</p>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+// --------- Tabs ----------
+function showTab(id){
+  ['spieltag','topscorer','saison','export'].forEach(k=>{
+    document.getElementById('tabcontent-'+k).classList.toggle('hidden', k!==id);
+    document.getElementById('tab-'+k).classList.toggle('active', k===id);
+  });
+}
+
+// --------- Datenhaltung ----------
+const LS_KEY = 'turnier_hard_champions_v1';
+const LS_SEASON = 'turnier_hard_saison_v1';
+
+function defaultState(){
+  const teams = ["Real Madrid","FC Bayern München","Arsenal FC","Paris Saint‑Germain"];
+  const settings = { start:"10:00", end:"12:15", minPlay:10, minBreak:2, countAll:false };
+  const fixtures = [[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]]; // Runde 1
+  const schedule = buildSchedule(settings, fixtures);
+  return {
+    teams,
+    settings,
+    matches: schedule, // {id,home,away,start,end,type:'Wertung'|'Bonus', gh,ga}
+    scorers: [],
+    season: loadSeason()
+  };
+}
+
+function loadState(){
+  const raw = localStorage.getItem(LS_KEY);
+  return raw ? JSON.parse(raw) : defaultState();
+}
+function saveState(s){ localStorage.setItem(LS_KEY, JSON.stringify(s)); }
+
+function loadSeason(){
+  const raw = localStorage.getItem(LS_SEASON);
+  return raw ? JSON.parse(raw) : { name:"", scorers:[] };
+}
+function saveSeasonData(d){ localStorage.setItem(LS_SEASON, JSON.stringify(d)); }
+
+let state = loadState();
+
+// --------- Helpers ----------
+function $(q){ return document.querySelector(q); }
+function $all(q){ return Array.from(document.querySelectorAll(q)); }
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function toDate(t){ const [H,M]=t.split(':').map(Number); const d=new Date(); d.setHours(H,M,0,0); return d; }
+function timeStr(d){ return pad(d.getHours())+':'+pad(d.getMinutes()); }
+
+function buildSchedule(settings, fixtures){
+  const start = toDate(settings.start);
+  const endT = toDate(settings.end);
+  const slot = (settings.minPlay + settings.minBreak) * 60000;
+  let time = new Date(start.getTime());
+  const matches = [];
+  let idx = 0;
+  while (time.getTime() + settings.minPlay*60000 <= endT.getTime() && matches.length < 200){
+    const pair = fixtures[idx % fixtures.length];
+    const mStart = new Date(time.getTime());
+    const mEnd = new Date(time.getTime() + settings.minPlay*60000);
+    matches.push({
+      id: matches.length+1,
+      home: pair[0],
+      away: pair[1],
+      start: timeStr(mStart),
+      end: timeStr(mEnd),
+      type: (idx < fixtures.length) ? 'Wertung' : 'Bonus',
+      gh: null, ga: null
+    });
+    time = new Date(time.getTime() + slot);
+    idx++;
+  }
+  return matches;
+}
+
+// --------- Init ----------
+function init(){
+  // Fill inputs
+  $("#tA").value = state.teams[0];
+  $("#tB").value = state.teams[1];
+  $("#tC").value = state.teams[2];
+  $("#tD").value = state.teams[3];
+  $("#startTime").value = state.settings.start;
+  $("#endTime").value = state.settings.end;
+  $("#minPlay").value = state.settings.minPlay;
+  $("#minBreak").value = state.settings.minBreak;
+  $("#countAll").checked = !!state.settings.countAll;
+  const season = state.season || loadSeason();
+  document.getElementById('seasonName').value = season.name || "";
+
+  renderMatches();
+  renderTable();
+  renderScorers();
+  renderSeason();
+}
+init();
+
+// --------- Actions ----------
+function applyTeams(){
+  const names = [$("#tA").value.trim(), $("#tB").value.trim(), $("#tC").value.trim(), $("#tD").value.trim()];
+  names.forEach((n,i)=>{ if(!n) names[i] = state.teams[i]; });
+  state.teams = names;
+  saveState(state);
+  renderMatches(true);
+  renderTable();
+  renderScorers();
+  renderSeason();
+}
+
+function rebuildSchedule(){
+  const s = {
+    start: $("#startTime").value || "10:00",
+    end: $("#endTime").value || "12:15",
+    minPlay: Math.max(1, parseInt($("#minPlay").value||"10",10)),
+    minBreak: Math.max(0, parseInt($("#minBreak").value||"2",10)),
+    countAll: $("#countAll").checked
+  };
+  state.settings = s;
+  const fixtures = [[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
+  state.matches = buildSchedule(s, fixtures);
+  saveState(state);
+  renderMatches(true);
+  renderTable();
+}
+
+function resetAll(){
+  if(!confirm("Wirklich alles zurücksetzen? Alle Daten im Browser werden gelöscht.")) return;
+  state = defaultState();
+  saveState(state);
+  init();
+}
+
+// --------- Matches UI ----------
+function renderMatches(rebuild=false){
+  const tbody = $("#matches tbody");
+  tbody.innerHTML = '';
+  state.matches.forEach(m=>{
+    const tr = document.createElement('tr');
+    const nameH = state.teams[m.home];
+    const nameA = state.teams[m.away];
+    const gh = m.gh ?? '';
+    const ga = m.ga ?? '';
+    const typeBadge = m.type==='Wertung' ? `<span class="pill">Wertung</span>` : `<span class="badge">Bonus</span>`;
+
+    tr.innerHTML = `
+      <td>${m.id}</td>
+      <td class="nowrap">${m.start}–${m.end}</td>
+      <td>${typeBadge}</td>
+      <td><span class="badge">${nameH}</span></td>
+      <td><input type="number" min="0" id="gh_${m.id}" value="${gh}" style="width:70px;text-align:center" /> :
+          <input type="number" min="0" id="ga_${m.id}" value="${ga}" style="width:70px;text-align:center" /></td>
+      <td><span class="badge">${nameA}</span></td>
+      <td>
+        <div class="flex">
+          <select id="teamSel_${m.id}">
+            <option value="${m.home}">${nameH}</option>
+            <option value="${m.away}">${nameA}</option>
+          </select>
+          <input type="text" id="scorer_${m.id}" placeholder="Spielername" style="width:160px" />
+          <input type="number" id="goals_${m.id}" min="1" value="1" style="width:70px" />
+          <button class="btn-ghost" onclick="addScorer(${m.id})">+ Tor</button>
+        </div>
+        <div id="scorerList_${m.id}" class="small"></div>
+      </td>
+      <td class="nowrap">
+        <button onclick="saveMatch(${m.id})">Speichern</button>
+        <button class="btn-ghost" onclick="clearMatch(${m.id})">Löschen</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+    renderMatchScorerList(m.id);
+  });
+}
+
+function saveMatch(id){
+  const m = state.matches.find(x=>x.id===id);
+  const gh = parseInt($("#gh_"+id).value,10);
+  const ga = parseInt($("#ga_"+id).value,10);
+  if(isNaN(gh) || isNaN(ga) || gh<0 || ga<0){
+    alert("Bitte gültige Tore eingeben (0 oder mehr).");
+    return;
+  }
+  m.gh = gh; m.ga = ga;
+  saveState(state);
+  renderTable();
+  renderScorers();
+}
+
+function clearMatch(id){
+  const m = state.matches.find(x=>x.id===id);
+  m.gh = null; m.ga = null;
+  state.scorers = state.scorers.filter(s=>s.matchId!==id);
+  saveState(state);
+  renderMatches(true);
+  renderTable();
+  renderScorers();
+}
+
+function addScorer(id){
+  const teamIdx = parseInt($("#teamSel_"+id).value,10);
+  const name = $("#scorer_"+id).value.trim();
+  const goals = parseInt($("#goals_"+id).value,10);
+  if(!name){ alert("Bitte Spielernamen angeben."); return; }
+  if(isNaN(goals) || goals<=0){ alert("Mindestens 1 Tor."); return; }
+  state.scorers.push({ matchId:id, teamIndex: teamIdx, name, goals });
+  saveState(state);
+  $("#scorer_"+id).value = '';
+  $("#goals_"+id).value = 1;
+  renderMatchScorerList(id);
+  renderScorers();
+}
+
+function renderMatchScorerList(id){
+  const box = $("#scorerList_"+id);
+  const list = state.scorers.filter(s=>s.matchId===id);
+  if(list.length===0){ box.textContent = "Noch keine Torschützen."; return; }
+  box.innerHTML = list.map(s=>{
+    const tn = state.teams[s.teamIndex];
+    return `<span class="pill">${tn}</span> ${s.name} x${s.goals}`;
+  }).join(" · ");
+}
+
+// --------- Tabelle ----------
+function renderTable(){
+  const stats = state.teams.map((name,idx)=>({ name, idx, P:0, W:0, D:0, L:0, GF:0, GA:0, GD:0 }));
+  const countAll = !!state.settings.countAll;
+  state.matches.forEach(m=>{
+    if(m.gh==null || m.ga==null) return;
+    if(!countAll && m.type!=='Wertung') return;
+    const H = stats[m.home], A = stats[m.away];
+    H.P += 1; A.P += 1;
+    H.GF += m.gh; H.GA += m.ga;
+    A.GF += m.ga; A.GA += m.gh;
+    if(m.gh > m.ga){ H.W++; A.L++; }
+    else if(m.gh < m.ga){ A.W++; H.L++; }
+    else { H.D++; A.D++; }
+  });
+  stats.forEach(s=>s.GD = s.GF - s.GA);
+  stats.forEach(s=> s.Pts = s.W*3 + s.D*1);
+  stats.sort((a,b)=> b.Pts - a.Pts || b.GD - a.GD || b.GF - a.GF || a.name.localeCompare(b.name));
+
+  const tbody = $("#table tbody");
+  tbody.innerHTML = '';
+  stats.forEach((s,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${s.name}</td><td>${s.P}</td>
+                    <td>${s.W}</td><td>${s.D}</td><td>${s.L}</td>
+                    <td>${s.GF}</td><td>${s.GA}</td><td>${s.GD}</td><td>${s.Pts}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// --------- Topscorer (heute) ----------
+function renderScorers(){
+  const m = new Map();
+  state.scorers.forEach(s=>{
+    const key = s.name + '|' + s.teamIndex;
+    const cur = m.get(key) || 0;
+    m.set(key, cur + s.goals);
+  });
+  const arr = Array.from(m.entries()).map(([k,goals])=>{
+    const [name,ti] = k.split('|');
+    return { name, team: state.teams[parseInt(ti,10)], goals };
+  });
+  arr.sort((a,b)=> b.goals - a.goals || a.name.localeCompare(b.name));
+
+  const tbody = $("#scorers tbody");
+  tbody.innerHTML = '';
+  arr.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${r.name}</td><td>${r.team}</td><td>${r.goals}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// --------- Topscorer (Saison) ----------
+function saveSeason(){
+  const name = document.getElementById('seasonName').value.trim();
+  if(!name){ alert("Bitte Saison-Name eingeben (z. B. 2025/26 – Seehalle Hard)."); return; }
+  const agg = new Map();
+  state.scorers.forEach(s=>{
+    const key = s.name + '|' + state.teams[s.teamIndex];
+    const cur = agg.get(key) || 0;
+    agg.set(key, cur + s.goals);
+  });
+  const today = Array.from(agg.entries()).map(([k,goals])=>{
+    const [nameP, teamP] = k.split('|');
+    return { name:nameP, team:teamP, goals };
+  });
+  const season = loadSeason();
+  season.name = name;
+  today.forEach(r=>{
+    const i = season.scorers.findIndex(x=>x.name===r.name && x.team===r.team);
+    if(i>=0) season.scorers[i].goals += r.goals;
+    else season.scorers.push(r);
+  });
+  saveSeasonData(season);
+  state.season = season;
+  saveState(state);
+  renderSeason();
+}
+
+function clearSeason(){
+  if(!confirm("Sicher die Saison-Scorer zurücksetzen?")) return;
+  localStorage.removeItem(LS_SEASON);
+  state.season = loadSeason();
+  saveState(state);
+  renderSeason();
+}
+
+function renderSeason(){
+  const season = state.season || loadSeason();
+  document.getElementById('seasonName').value = season.name || "";
+  const arr = season.scorers.slice().sort((a,b)=> b.goals - a.goals || a.name.localeCompare(b.name));
+  const tbody = document.querySelector("#seasonScorers tbody");
+  tbody.innerHTML = '';
+  arr.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${r.name}</td><td>${r.team}</td><td>${r.goals}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// --------- Export ----------
+function exportCSV(kind){
+  if(kind==='tabelle'){
+    const stats = state.teams.map((name,idx)=>({ name, idx, P:0, W:0, D:0, L:0, GF:0, GA:0, GD:0 }));
+    const countAll = !!state.settings.countAll;
+    state.matches.forEach(m=>{
+      if(m.gh==null || m.ga==null) return;
+      if(!countAll && m.type!=='Wertung') return;
+      const H = stats[m.home], A = stats[m.away];
+      H.P += 1; A.P += 1;
+      H.GF += m.gh; H.GA += m.ga;
+      A.GF += m.ga; A.GA += m.gh;
+      if(m.gh > m.ga){ H.W++; A.L++; }
+      else if(m.gh < m.ga){ A.W++; H.L++; }
+      else { H.D++; A.D++; }
+    });
+    stats.forEach(s=>{ s.GD = s.GF - s.GA; s.Pts = s.W*3 + s.D; });
+    stats.sort((a,b)=> b.Pts - a.Pts || b.GD - a.GD || b.GF - a.GF || a.name.localeCompare(b.name));
+    const rows = [["Platz","Team","Sp","G","U","V","GF","GA","GD","Pkt"]]
+      .concat(stats.map((s,i)=>[i+1,s.name,s.P,s.W,s.D,s.L,s.GF,s.GA,s.GD,s.Pts]));
+    downloadCSV(rows,"tabelle.csv");
+  } else if(kind==='spiele'){
+    const rows = [["#","Start","Ende","Typ","Heim","Gast","Tore Heim","Tore Gast"]]
+      .concat(state.matches.map(m=>[m.id, m.start, m.end, m.type, state.teams[m.home], state.teams[m.away], m.gh??'', m.ga??'']));
+    downloadCSV(rows,"spiele.csv");
+  } else if(kind==='scorer'){
+    const rows = [["Match","Team","Spieler","Tore"]]
+      .concat(state.scorers.map(s=>[s.matchId, state.teams[s.teamIndex], s.name, s.goals]));
+    downloadCSV(rows,"torschuetzen.csv");
+  } else if(kind==='saison'){
+    const s = loadSeason();
+    const rows = [["Saison","Spieler","Team","Tore"]]
+      .concat(s.scorers.slice().sort((a,b)=> b.goals - a.goals || a.name.localeCompare(b.name))
+              .map(r=>[s.name||"", r.name, r.team, r.goals]));
+    downloadCSV(rows,"topscorer_saison.csv");
+  }
+}
+
+function downloadCSV(rows, filename){
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
